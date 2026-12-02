@@ -11,7 +11,8 @@ Baserow auto-hébergés.
   technicien, alerte immédiate P1, audit `triaged` / `ai_error`.
 - **W2 — Assisted Reply** : recherche dans la base de connaissances, brouillon IA
   limité aux articles trouvés, validation humaine obligatoire (approbation ou
-  rejet), envoi uniquement après approbation, audit `reply_drafted` / `reply_sent`.
+  rejet), envoi uniquement après approbation, audit `reply_drafted` /
+  `reply_rejected` / `reply_sent`.
 - **W3 — SLA Reminders** (toutes les heures) : tickets en retard ou proches de
   l'échéance, mail au technicien, statut `late`, audit `sla_reminder`.
 - **W4 — Weekly Report** (vendredi 17h) : agrégation par catégorie, priorité et

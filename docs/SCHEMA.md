@@ -72,7 +72,7 @@ de démonstration devront être fictives.
 | --- | --- | --- |
 | `timestamp` | Date et heure | Date de l’événement |
 | `ticket` | Lien vers `Tickets` | Peut être vide pour une erreur avant création du ticket |
-| `action` | Sélection simple | `triaged`, `reply_drafted`, `reply_sent`, `ai_error`, `sla_reminder`, `report_generated` |
+| `action` | Sélection simple | `triaged`, `reply_drafted`, `reply_rejected`, `reply_sent`, `ai_error`, `sla_reminder`, `report_generated` |
 | `details` | Texte long | Résumé structuré de la décision, sans secret |
 | `outcome` | Texte | Résultat ou erreur explicite |
 

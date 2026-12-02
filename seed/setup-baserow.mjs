@@ -75,7 +75,7 @@ const TABLES = [
     ['tags', 'multiple_select', select([])], ['updated_at', 'date', dateTime], ['is_active', 'boolean'],
   ] },
   { name: 'AuditLog', primary: ['timestamp', 'date', dateTime], fields: [
-    ['action', 'single_select', select(['triaged', 'reply_drafted', 'reply_sent', 'ai_error', 'sla_reminder', 'report_generated'])],
+    ['action', 'single_select', select(['triaged', 'reply_drafted', 'reply_rejected', 'reply_sent', 'ai_error', 'sla_reminder', 'report_generated'])],
     ['details', 'long_text'], ['outcome', 'text'], ['ticket', 'link_row', { link: 'Tickets' }],
   ] },
 ];
@@ -111,6 +111,20 @@ for (const spec of TABLES) {
     const { link, ...rest } = extra;
     const body = link ? { name, type, link_row_table_id: ids[link], has_related_field: true } : { name, type, ...rest };
     await api('POST', `/api/database/fields/table/${id}/`, body);
+  }
+  if (spec.name === 'AuditLog') {
+    const actionField = fields.find((field) => field.name === 'action');
+    if (!actionField) throw new Error('AuditLog.action field was not found.');
+    const options = actionField.select_options ?? [];
+    if (!options.some((option) => option.value === 'reply_rejected')) {
+      await api('PATCH', `/api/database/fields/${actionField.id}/`, {
+        select_options: [
+          ...options.map(({ id: optionId, value, color }) => ({ id: optionId, value, color })),
+          { value: 'reply_rejected', color: 'light-cyan' },
+        ],
+      });
+      console.log('Added AuditLog.action option: reply_rejected');
+    }
   }
 }
 

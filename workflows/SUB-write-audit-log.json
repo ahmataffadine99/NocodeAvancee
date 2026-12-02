@@ -4,7 +4,7 @@
     "createdAt": "2026-11-03T10:50:31.371Z",
     "id": "subAuditLog00001",
     "name": "SUB - Write Audit Log",
-    "description": "Writes one row in the AuditLog Baserow table. Inputs (typed): ticket_id (number, 0 or empty = no ticket), action (string: triaged | reply_drafted | reply_sent | ai_error | sla_reminder | report_generated), details (string, JSON text), outcome (string). Output (one item): { ok: boolean, audit_id: number, action: string, ticket_id: number }.",
+    "description": "Writes one row in the AuditLog Baserow table. Inputs (typed): ticket_id (number, 0 or empty = no ticket), action (string: triaged | reply_drafted | reply_rejected | reply_sent | ai_error | sla_reminder | report_generated), details (string, JSON text), outcome (string). Output (one item): { ok: boolean, audit_id: number, action: string, ticket_id: number }.",
     "active": true,
     "isArchived": false,
     "nodes": [

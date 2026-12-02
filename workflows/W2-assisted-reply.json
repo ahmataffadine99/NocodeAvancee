@@ -111,7 +111,7 @@
         ],
         "parameters": {
           "mode": "raw",
-          "jsonOutput": "={{ { articles: ($json.results ?? []).map((a) => ({ id: a.id, title: a.title, content: a.content })) } }}",
+          "jsonOutput": "={{ { articles: ($json.results ?? []).filter((a) => a.is_active === true && a.category?.value === $('Receive Ticket To Answer').first().json.category).slice(0, 5).map((a) => ({ id: a.id, title: a.title, content: a.content })) } }}",
           "options": {}
         }
       },
@@ -681,7 +681,7 @@
             "mappingMode": "defineBelow",
             "value": {
               "ticket_id": "={{ $('Receive Ticket To Answer').first().json.ticket_id }}",
-              "action": "reply_drafted",
+              "action": "reply_rejected",
               "details": "={{ JSON.stringify({ execution_id: $execution.id, reference: $('Receive Ticket To Answer').first().json.reference, reply_id: $('Create Reply Draft').first().json.id, decision: $('Wait For Human Approval').first().json.Decision, success: false }) }}",
               "outcome": "draft rejected or approver unknown; nothing sent"
             },
