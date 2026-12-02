@@ -35,7 +35,8 @@ flowchart LR
 - **Stratégie `onError`** : arrêt par défaut sur les écritures et l'envoi au
   demandeur (risque de données incohérentes) ; `continueRegularOutput` pour les
   notifications (mail technicien, accusé de réception, alerte P1, alerte erreur) ;
-  `continueErrorOutput` pour les appels IA (boucle de retry puis branche de repli).
+  `continueErrorOutput` pour les appels IA et HTTP (boucle de retry puis repli ou
+  erreur explicite).
 - **Retry** : l'appel IA (W1, W2, W4, W5) a un vrai backoff exponentiel. La
   sortie d'erreur de la chaîne LLM alimente une boucle `Is Retry Allowed For …`
   → `Wait Before Retrying …` → nouvel essai. L'attente vaut
@@ -43,8 +44,10 @@ flowchart LR
   est `AI_MAX_RETRIES` (2, donc 3 essais). Si tout échoue (429, quota dépassé,
   indisponibilité), la branche de repli prend le relais : `manual_review` et
   audit `ai_error`. Cette boucle a été vérifiée sur un vrai 429 de Gemini.
-  Les appels HTTP et SMTP utilisent le « Retry On Fail » natif de n8n (3 essais,
-  2 s), dont le délai est constant.
+  Les appels HTTP Baserow ont aussi une boucle exponentielle : 2 relances,
+  `HTTP_BACKOFF_BASE_SECONDS × 2^essai` (2 s, puis 4 s). Si elles échouent,
+  l'erreur est propagée au workflow ERR. Les notifications SMTP gardent le
+  « Retry On Fail » natif de n8n (3 essais, délai fixe de 2 s).
 - **Valeurs paramétrables** : catégories (`AI_CATEGORIES`), priorités
   (`AI_PRIORITIES`, `URGENT_PRIORITY`), valeurs de repli (`FALLBACK_CATEGORY`,
   `FALLBACK_PRIORITY`), tag `MANUAL_REVIEW_TAG`, seuil de confiance, SLA, période

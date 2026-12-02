@@ -96,9 +96,7 @@
             "name": "Baserow Header Auth"
           }
         },
-        "retryOnFail": true,
-        "maxTries": 3,
-        "waitBetweenTries": 2000
+        "onError": "continueErrorOutput"
       },
       {
         "id": "bb08100c-a1b8-6437-1469-ec7aefe7615a",
@@ -307,9 +305,7 @@
             "name": "Baserow Header Auth"
           }
         },
-        "retryOnFail": true,
-        "maxTries": 3,
-        "waitBetweenTries": 2000
+        "onError": "continueErrorOutput"
       },
       {
         "id": "3f77f587-419b-aae3-16cd-d1ce9954e457",
@@ -451,9 +447,7 @@
             "name": "Baserow Header Auth"
           }
         },
-        "retryOnFail": true,
-        "maxTries": 3,
-        "waitBetweenTries": 2000
+        "onError": "continueErrorOutput"
       },
       {
         "id": "ab6f31b1-b055-2320-0f15-75668e231d9e",
@@ -522,9 +516,7 @@
             "name": "Baserow Header Auth"
           }
         },
-        "retryOnFail": true,
-        "maxTries": 3,
-        "waitBetweenTries": 2000
+        "onError": "continueErrorOutput"
       },
       {
         "id": "8a1114b3-212c-6ffe-ab12-ecd0766a2307",
@@ -587,9 +579,7 @@
             "name": "Baserow Header Auth"
           }
         },
-        "retryOnFail": true,
-        "maxTries": 3,
-        "waitBetweenTries": 2000
+        "onError": "continueErrorOutput"
       },
       {
         "id": "834941c4-d82a-8c08-1133-3d54361234e1",
@@ -658,9 +648,7 @@
             "name": "Baserow Header Auth"
           }
         },
-        "retryOnFail": true,
-        "maxTries": 3,
-        "waitBetweenTries": 2000
+        "onError": "continueErrorOutput"
       },
       {
         "id": "132e3bb9-92e6-d1cd-5bad-a60700bfe42e",
@@ -743,6 +731,378 @@
           80
         ],
         "webhookId": "725dabe6-6218-4c1b-9bca-fe8171060900"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose"
+            },
+            "conditions": [
+              {
+                "id": "e5e154c0-9d5a-4738-86f6-2bc0fc334d5d",
+                "leftValue": "={{ $runIndex < Number($env.HTTP_MAX_RETRIES) }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "id": "e5e154c0-9d5a-4738-86f6-2bc0fc334d5d",
+        "name": "Is HTTP Retry Allowed For Search Knowledge Articles",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          220,
+          940
+        ]
+      },
+      {
+        "parameters": {
+          "resume": "timeInterval",
+          "amount": "={{ Number($env.HTTP_BACKOFF_BASE_SECONDS) * Math.pow(2, $runIndex) }}",
+          "unit": "seconds"
+        },
+        "id": "60aed2b2-c848-41af-9d9d-8d369f536123",
+        "name": "Wait Before Retrying Search Knowledge Articles",
+        "type": "n8n-nodes-base.wait",
+        "typeVersion": 1.1,
+        "position": [
+          440,
+          940
+        ]
+      },
+      {
+        "parameters": {
+          "errorType": "errorMessage",
+          "errorMessage": "={{ 'HTTP request ' + \"Search Knowledge Articles\" + ' failed after retries: ' + JSON.stringify($json.error ?? $json) }}"
+        },
+        "id": "e84cd4be-1d8a-4b88-8632-edea9f08c6a3",
+        "name": "Throw After HTTP Retries Search Knowledge Articles",
+        "type": "n8n-nodes-base.stopAndError",
+        "typeVersion": 1,
+        "position": [
+          220,
+          1140
+        ]
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose"
+            },
+            "conditions": [
+              {
+                "id": "ab96c3d6-c1d4-47e3-a2b2-1b3b1ead0563",
+                "leftValue": "={{ $runIndex < Number($env.HTTP_MAX_RETRIES) }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "id": "ab96c3d6-c1d4-47e3-a2b2-1b3b1ead0563",
+        "name": "Is HTTP Retry Allowed For Create Reply Draft",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          980,
+          940
+        ]
+      },
+      {
+        "parameters": {
+          "resume": "timeInterval",
+          "amount": "={{ Number($env.HTTP_BACKOFF_BASE_SECONDS) * Math.pow(2, $runIndex) }}",
+          "unit": "seconds"
+        },
+        "id": "80a87ed4-1c24-4a98-ab8b-821f1041a806",
+        "name": "Wait Before Retrying Create Reply Draft",
+        "type": "n8n-nodes-base.wait",
+        "typeVersion": 1.1,
+        "position": [
+          1200,
+          940
+        ]
+      },
+      {
+        "parameters": {
+          "errorType": "errorMessage",
+          "errorMessage": "={{ 'HTTP request ' + \"Create Reply Draft\" + ' failed after retries: ' + JSON.stringify($json.error ?? $json) }}"
+        },
+        "id": "85f06593-146d-4be9-b878-fadbefc4fed8",
+        "name": "Throw After HTTP Retries Create Reply Draft",
+        "type": "n8n-nodes-base.stopAndError",
+        "typeVersion": 1,
+        "position": [
+          980,
+          1140
+        ]
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose"
+            },
+            "conditions": [
+              {
+                "id": "84766a52-52bd-4170-b699-5694214225d3",
+                "leftValue": "={{ $runIndex < Number($env.HTTP_MAX_RETRIES) }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "id": "84766a52-52bd-4170-b699-5694214225d3",
+        "name": "Is HTTP Retry Allowed For Fetch Approver",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          1740,
+          940
+        ]
+      },
+      {
+        "parameters": {
+          "resume": "timeInterval",
+          "amount": "={{ Number($env.HTTP_BACKOFF_BASE_SECONDS) * Math.pow(2, $runIndex) }}",
+          "unit": "seconds"
+        },
+        "id": "e919863b-82c7-4802-bc75-72efadf9adfd",
+        "name": "Wait Before Retrying Fetch Approver",
+        "type": "n8n-nodes-base.wait",
+        "typeVersion": 1.1,
+        "position": [
+          1960,
+          940
+        ]
+      },
+      {
+        "parameters": {
+          "errorType": "errorMessage",
+          "errorMessage": "={{ 'HTTP request ' + \"Fetch Approver\" + ' failed after retries: ' + JSON.stringify($json.error ?? $json) }}"
+        },
+        "id": "9699d359-f2f4-41d2-a867-07b4d57fded8",
+        "name": "Throw After HTTP Retries Fetch Approver",
+        "type": "n8n-nodes-base.stopAndError",
+        "typeVersion": 1,
+        "position": [
+          1740,
+          1140
+        ]
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose"
+            },
+            "conditions": [
+              {
+                "id": "e1dd6733-5aa9-44c9-8bc8-b729a933a87a",
+                "leftValue": "={{ $runIndex < Number($env.HTTP_MAX_RETRIES) }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "id": "e1dd6733-5aa9-44c9-8bc8-b729a933a87a",
+        "name": "Is HTTP Retry Allowed For Approve Reply",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          2500,
+          940
+        ]
+      },
+      {
+        "parameters": {
+          "resume": "timeInterval",
+          "amount": "={{ Number($env.HTTP_BACKOFF_BASE_SECONDS) * Math.pow(2, $runIndex) }}",
+          "unit": "seconds"
+        },
+        "id": "c95fbbc0-1141-416d-84f4-e118ef680ba2",
+        "name": "Wait Before Retrying Approve Reply",
+        "type": "n8n-nodes-base.wait",
+        "typeVersion": 1.1,
+        "position": [
+          2720,
+          940
+        ]
+      },
+      {
+        "parameters": {
+          "errorType": "errorMessage",
+          "errorMessage": "={{ 'HTTP request ' + \"Approve Reply\" + ' failed after retries: ' + JSON.stringify($json.error ?? $json) }}"
+        },
+        "id": "c0b66e13-7bde-4fee-be36-04a875283001",
+        "name": "Throw After HTTP Retries Approve Reply",
+        "type": "n8n-nodes-base.stopAndError",
+        "typeVersion": 1,
+        "position": [
+          2500,
+          1140
+        ]
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose"
+            },
+            "conditions": [
+              {
+                "id": "0bdd080e-f82a-4209-98d7-7c5879e76d93",
+                "leftValue": "={{ $runIndex < Number($env.HTTP_MAX_RETRIES) }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "id": "0bdd080e-f82a-4209-98d7-7c5879e76d93",
+        "name": "Is HTTP Retry Allowed For Mark Reply Sent",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          220,
+          1400
+        ]
+      },
+      {
+        "parameters": {
+          "resume": "timeInterval",
+          "amount": "={{ Number($env.HTTP_BACKOFF_BASE_SECONDS) * Math.pow(2, $runIndex) }}",
+          "unit": "seconds"
+        },
+        "id": "98c89382-e48b-464c-b62b-9dda534ac9a2",
+        "name": "Wait Before Retrying Mark Reply Sent",
+        "type": "n8n-nodes-base.wait",
+        "typeVersion": 1.1,
+        "position": [
+          440,
+          1400
+        ]
+      },
+      {
+        "parameters": {
+          "errorType": "errorMessage",
+          "errorMessage": "={{ 'HTTP request ' + \"Mark Reply Sent\" + ' failed after retries: ' + JSON.stringify($json.error ?? $json) }}"
+        },
+        "id": "248472df-80d1-4a72-b7f4-2787295428fc",
+        "name": "Throw After HTTP Retries Mark Reply Sent",
+        "type": "n8n-nodes-base.stopAndError",
+        "typeVersion": 1,
+        "position": [
+          220,
+          1600
+        ]
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose"
+            },
+            "conditions": [
+              {
+                "id": "6a7c7c2c-c273-46d1-b399-5bc4a148e372",
+                "leftValue": "={{ $runIndex < Number($env.HTTP_MAX_RETRIES) }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "id": "6a7c7c2c-c273-46d1-b399-5bc4a148e372",
+        "name": "Is HTTP Retry Allowed For Reject Reply",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          980,
+          1400
+        ]
+      },
+      {
+        "parameters": {
+          "resume": "timeInterval",
+          "amount": "={{ Number($env.HTTP_BACKOFF_BASE_SECONDS) * Math.pow(2, $runIndex) }}",
+          "unit": "seconds"
+        },
+        "id": "e0faa3d5-a4e2-47b3-abcf-a88f5a10deec",
+        "name": "Wait Before Retrying Reject Reply",
+        "type": "n8n-nodes-base.wait",
+        "typeVersion": 1.1,
+        "position": [
+          1200,
+          1400
+        ]
+      },
+      {
+        "parameters": {
+          "errorType": "errorMessage",
+          "errorMessage": "={{ 'HTTP request ' + \"Reject Reply\" + ' failed after retries: ' + JSON.stringify($json.error ?? $json) }}"
+        },
+        "id": "dfa42fef-f517-4e80-a0e2-cd67f73626ee",
+        "name": "Throw After HTTP Retries Reject Reply",
+        "type": "n8n-nodes-base.stopAndError",
+        "typeVersion": 1,
+        "position": [
+          980,
+          1600
+        ]
       }
     ],
     "connections": {
@@ -787,6 +1147,13 @@
               "type": "main",
               "index": 0
             }
+          ],
+          [
+            {
+              "node": "Is HTTP Retry Allowed For Search Knowledge Articles",
+              "type": "main",
+              "index": 0
+            }
           ]
         ]
       },
@@ -824,6 +1191,13 @@
           [
             {
               "node": "Log Draft Audit",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Is HTTP Retry Allowed For Create Reply Draft",
               "type": "main",
               "index": 0
             }
@@ -871,6 +1245,13 @@
               "type": "main",
               "index": 0
             }
+          ],
+          [
+            {
+              "node": "Is HTTP Retry Allowed For Fetch Approver",
+              "type": "main",
+              "index": 0
+            }
           ]
         ]
       },
@@ -879,6 +1260,13 @@
           [
             {
               "node": "Send Reply To Requester",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Is HTTP Retry Allowed For Approve Reply",
               "type": "main",
               "index": 0
             }
@@ -904,6 +1292,13 @@
               "type": "main",
               "index": 0
             }
+          ],
+          [
+            {
+              "node": "Is HTTP Retry Allowed For Mark Reply Sent",
+              "type": "main",
+              "index": 0
+            }
           ]
         ]
       },
@@ -912,6 +1307,13 @@
           [
             {
               "node": "Log Rejected Audit",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Is HTTP Retry Allowed For Reject Reply",
               "type": "main",
               "index": 0
             }
@@ -995,6 +1397,180 @@
           [
             {
               "node": "Draft Reply",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Is HTTP Retry Allowed For Search Knowledge Articles": {
+        "main": [
+          [
+            {
+              "node": "Wait Before Retrying Search Knowledge Articles",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Throw After HTTP Retries Search Knowledge Articles",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Wait Before Retrying Search Knowledge Articles": {
+        "main": [
+          [
+            {
+              "node": "Search Knowledge Articles",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Is HTTP Retry Allowed For Create Reply Draft": {
+        "main": [
+          [
+            {
+              "node": "Wait Before Retrying Create Reply Draft",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Throw After HTTP Retries Create Reply Draft",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Wait Before Retrying Create Reply Draft": {
+        "main": [
+          [
+            {
+              "node": "Create Reply Draft",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Is HTTP Retry Allowed For Fetch Approver": {
+        "main": [
+          [
+            {
+              "node": "Wait Before Retrying Fetch Approver",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Throw After HTTP Retries Fetch Approver",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Wait Before Retrying Fetch Approver": {
+        "main": [
+          [
+            {
+              "node": "Fetch Approver",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Is HTTP Retry Allowed For Approve Reply": {
+        "main": [
+          [
+            {
+              "node": "Wait Before Retrying Approve Reply",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Throw After HTTP Retries Approve Reply",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Wait Before Retrying Approve Reply": {
+        "main": [
+          [
+            {
+              "node": "Approve Reply",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Is HTTP Retry Allowed For Mark Reply Sent": {
+        "main": [
+          [
+            {
+              "node": "Wait Before Retrying Mark Reply Sent",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Throw After HTTP Retries Mark Reply Sent",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Wait Before Retrying Mark Reply Sent": {
+        "main": [
+          [
+            {
+              "node": "Mark Reply Sent",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Is HTTP Retry Allowed For Reject Reply": {
+        "main": [
+          [
+            {
+              "node": "Wait Before Retrying Reject Reply",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Throw After HTTP Retries Reject Reply",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Wait Before Retrying Reject Reply": {
+        "main": [
+          [
+            {
+              "node": "Reject Reply",
               "type": "main",
               "index": 0
             }

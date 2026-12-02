@@ -63,9 +63,7 @@
             "name": "Baserow Header Auth"
           }
         },
-        "retryOnFail": true,
-        "maxTries": 3,
-        "waitBetweenTries": 2000
+        "onError": "continueErrorOutput"
       },
       {
         "id": "e2d12f48-0286-8593-3bfb-877e542ed453",
@@ -145,9 +143,7 @@
             "name": "Baserow Header Auth"
           }
         },
-        "retryOnFail": true,
-        "maxTries": 3,
-        "waitBetweenTries": 2000
+        "onError": "continueErrorOutput"
       },
       {
         "id": "48f9600e-d831-c63a-a5ad-dda64f89fd75",
@@ -244,9 +240,7 @@
             "name": "Baserow Header Auth"
           }
         },
-        "retryOnFail": true,
-        "maxTries": 3,
-        "waitBetweenTries": 2000
+        "onError": "continueErrorOutput"
       },
       {
         "id": "e8cec97a-7880-dea2-a05e-f31d194b5523",
@@ -281,6 +275,192 @@
             "waitForSubWorkflow": true
           }
         }
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose"
+            },
+            "conditions": [
+              {
+                "id": "d6ff98cf-f350-4d21-885f-d2eb8ba8083a",
+                "leftValue": "={{ $runIndex < Number($env.HTTP_MAX_RETRIES) }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "id": "d6ff98cf-f350-4d21-885f-d2eb8ba8083a",
+        "name": "Is HTTP Retry Allowed For Fetch Open Tickets",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          220,
+          720
+        ]
+      },
+      {
+        "parameters": {
+          "resume": "timeInterval",
+          "amount": "={{ Number($env.HTTP_BACKOFF_BASE_SECONDS) * Math.pow(2, $runIndex) }}",
+          "unit": "seconds"
+        },
+        "id": "8834e4d1-f1ec-45bc-a882-839d390e92f4",
+        "name": "Wait Before Retrying Fetch Open Tickets",
+        "type": "n8n-nodes-base.wait",
+        "typeVersion": 1.1,
+        "position": [
+          440,
+          720
+        ]
+      },
+      {
+        "parameters": {
+          "errorType": "errorMessage",
+          "errorMessage": "={{ 'HTTP request ' + \"Fetch Open Tickets\" + ' failed after retries: ' + JSON.stringify($json.error ?? $json) }}"
+        },
+        "id": "ccadba7c-8268-4e9f-b7e8-a715e30e0804",
+        "name": "Throw After HTTP Retries Fetch Open Tickets",
+        "type": "n8n-nodes-base.stopAndError",
+        "typeVersion": 1,
+        "position": [
+          220,
+          920
+        ]
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose"
+            },
+            "conditions": [
+              {
+                "id": "4371e28f-0589-452f-9a39-0aa372ae49ef",
+                "leftValue": "={{ $runIndex < Number($env.HTTP_MAX_RETRIES) }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "id": "4371e28f-0589-452f-9a39-0aa372ae49ef",
+        "name": "Is HTTP Retry Allowed For Fetch Assigned Technician",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          980,
+          720
+        ]
+      },
+      {
+        "parameters": {
+          "resume": "timeInterval",
+          "amount": "={{ Number($env.HTTP_BACKOFF_BASE_SECONDS) * Math.pow(2, $runIndex) }}",
+          "unit": "seconds"
+        },
+        "id": "b495b5a5-9840-49f5-9003-e51e726d3981",
+        "name": "Wait Before Retrying Fetch Assigned Technician",
+        "type": "n8n-nodes-base.wait",
+        "typeVersion": 1.1,
+        "position": [
+          1200,
+          720
+        ]
+      },
+      {
+        "parameters": {
+          "errorType": "errorMessage",
+          "errorMessage": "={{ 'HTTP request ' + \"Fetch Assigned Technician\" + ' failed after retries: ' + JSON.stringify($json.error ?? $json) }}"
+        },
+        "id": "e3708587-e08b-4e85-8b83-7a22072081ae",
+        "name": "Throw After HTTP Retries Fetch Assigned Technician",
+        "type": "n8n-nodes-base.stopAndError",
+        "typeVersion": 1,
+        "position": [
+          980,
+          920
+        ]
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose"
+            },
+            "conditions": [
+              {
+                "id": "7451ef82-7059-4c0c-8373-7f07f36c2cc9",
+                "leftValue": "={{ $runIndex < Number($env.HTTP_MAX_RETRIES) }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "id": "7451ef82-7059-4c0c-8373-7f07f36c2cc9",
+        "name": "Is HTTP Retry Allowed For Mark Ticket Late",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          1740,
+          720
+        ]
+      },
+      {
+        "parameters": {
+          "resume": "timeInterval",
+          "amount": "={{ Number($env.HTTP_BACKOFF_BASE_SECONDS) * Math.pow(2, $runIndex) }}",
+          "unit": "seconds"
+        },
+        "id": "e107ca0b-36fa-4171-9705-2e64007bf364",
+        "name": "Wait Before Retrying Mark Ticket Late",
+        "type": "n8n-nodes-base.wait",
+        "typeVersion": 1.1,
+        "position": [
+          1960,
+          720
+        ]
+      },
+      {
+        "parameters": {
+          "errorType": "errorMessage",
+          "errorMessage": "={{ 'HTTP request ' + \"Mark Ticket Late\" + ' failed after retries: ' + JSON.stringify($json.error ?? $json) }}"
+        },
+        "id": "cec0a03e-5f92-4d1e-9858-e565d8e7fd9d",
+        "name": "Throw After HTTP Retries Mark Ticket Late",
+        "type": "n8n-nodes-base.stopAndError",
+        "typeVersion": 1,
+        "position": [
+          1740,
+          920
+        ]
       }
     ],
     "connections": {
@@ -300,6 +480,13 @@
           [
             {
               "node": "Split Tickets",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Is HTTP Retry Allowed For Fetch Open Tickets",
               "type": "main",
               "index": 0
             }
@@ -333,6 +520,13 @@
           [
             {
               "node": "Notify Technician Of SLA",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Is HTTP Retry Allowed For Fetch Assigned Technician",
               "type": "main",
               "index": 0
             }
@@ -373,6 +567,100 @@
           [
             {
               "node": "Log SLA Reminder",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Is HTTP Retry Allowed For Mark Ticket Late",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Is HTTP Retry Allowed For Fetch Open Tickets": {
+        "main": [
+          [
+            {
+              "node": "Wait Before Retrying Fetch Open Tickets",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Throw After HTTP Retries Fetch Open Tickets",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Wait Before Retrying Fetch Open Tickets": {
+        "main": [
+          [
+            {
+              "node": "Fetch Open Tickets",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Is HTTP Retry Allowed For Fetch Assigned Technician": {
+        "main": [
+          [
+            {
+              "node": "Wait Before Retrying Fetch Assigned Technician",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Throw After HTTP Retries Fetch Assigned Technician",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Wait Before Retrying Fetch Assigned Technician": {
+        "main": [
+          [
+            {
+              "node": "Fetch Assigned Technician",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Is HTTP Retry Allowed For Mark Ticket Late": {
+        "main": [
+          [
+            {
+              "node": "Wait Before Retrying Mark Ticket Late",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Throw After HTTP Retries Mark Ticket Late",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Wait Before Retrying Mark Ticket Late": {
+        "main": [
+          [
+            {
+              "node": "Mark Ticket Late",
               "type": "main",
               "index": 0
             }

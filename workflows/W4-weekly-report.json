@@ -68,9 +68,7 @@
             "name": "Baserow Header Auth"
           }
         },
-        "retryOnFail": true,
-        "maxTries": 3,
-        "waitBetweenTries": 2000
+        "onError": "continueErrorOutput"
       },
       {
         "parameters": {
@@ -319,6 +317,68 @@
           80
         ],
         "webhookId": "a67668e5-84f1-43c1-94ee-ae25a9b4f6d0"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose"
+            },
+            "conditions": [
+              {
+                "id": "f9a0939a-b939-4331-b6eb-c0477c689e5a",
+                "leftValue": "={{ $runIndex < Number($env.HTTP_MAX_RETRIES) }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "id": "f9a0939a-b939-4331-b6eb-c0477c689e5a",
+        "name": "Is HTTP Retry Allowed For Fetch Tickets",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          220,
+          940
+        ]
+      },
+      {
+        "parameters": {
+          "resume": "timeInterval",
+          "amount": "={{ Number($env.HTTP_BACKOFF_BASE_SECONDS) * Math.pow(2, $runIndex) }}",
+          "unit": "seconds"
+        },
+        "id": "cd9dfe30-6873-4a6f-bf2c-c177414f8ce5",
+        "name": "Wait Before Retrying Fetch Tickets",
+        "type": "n8n-nodes-base.wait",
+        "typeVersion": 1.1,
+        "position": [
+          440,
+          940
+        ]
+      },
+      {
+        "parameters": {
+          "errorType": "errorMessage",
+          "errorMessage": "={{ 'HTTP request ' + \"Fetch Tickets\" + ' failed after retries: ' + JSON.stringify($json.error ?? $json) }}"
+        },
+        "id": "c46afade-c8fd-4ce7-8fa8-946b00aa5c6c",
+        "name": "Throw After HTTP Retries Fetch Tickets",
+        "type": "n8n-nodes-base.stopAndError",
+        "typeVersion": 1,
+        "position": [
+          220,
+          1140
+        ]
       }
     ],
     "connections": {
@@ -338,6 +398,13 @@
           [
             {
               "node": "Split Tickets",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Is HTTP Retry Allowed For Fetch Tickets",
               "type": "main",
               "index": 0
             }
@@ -462,6 +529,35 @@
           [
             {
               "node": "Write Weekly Summary",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Is HTTP Retry Allowed For Fetch Tickets": {
+        "main": [
+          [
+            {
+              "node": "Wait Before Retrying Fetch Tickets",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Throw After HTTP Retries Fetch Tickets",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Wait Before Retrying Fetch Tickets": {
+        "main": [
+          [
+            {
+              "node": "Fetch Tickets",
               "type": "main",
               "index": 0
             }

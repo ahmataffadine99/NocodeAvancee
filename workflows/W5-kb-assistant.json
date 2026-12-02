@@ -112,9 +112,7 @@
             "name": "Baserow Header Auth"
           }
         },
-        "retryOnFail": true,
-        "maxTries": 3,
-        "waitBetweenTries": 2000
+        "onError": "continueErrorOutput"
       },
       {
         "id": "0ab49b8b-45da-002a-5406-8aee4124d457",
@@ -285,6 +283,68 @@
           0
         ],
         "webhookId": "2f9d66a5-00fc-447a-8e47-16723a44979f"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose"
+            },
+            "conditions": [
+              {
+                "id": "45d0123c-664f-43f3-a12e-df64988b943a",
+                "leftValue": "={{ $runIndex < Number($env.HTTP_MAX_RETRIES) }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "id": "45d0123c-664f-43f3-a12e-df64988b943a",
+        "name": "Is HTTP Retry Allowed For Fetch Active Articles",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          220,
+          880
+        ]
+      },
+      {
+        "parameters": {
+          "resume": "timeInterval",
+          "amount": "={{ Number($env.HTTP_BACKOFF_BASE_SECONDS) * Math.pow(2, $runIndex) }}",
+          "unit": "seconds"
+        },
+        "id": "5208a007-2a63-4980-9990-8b819a77019f",
+        "name": "Wait Before Retrying Fetch Active Articles",
+        "type": "n8n-nodes-base.wait",
+        "typeVersion": 1.1,
+        "position": [
+          440,
+          880
+        ]
+      },
+      {
+        "parameters": {
+          "errorType": "errorMessage",
+          "errorMessage": "={{ 'HTTP request ' + \"Fetch Active Articles\" + ' failed after retries: ' + JSON.stringify($json.error ?? $json) }}"
+        },
+        "id": "6b8bdac7-9e35-48c8-9d43-444b698f33ba",
+        "name": "Throw After HTTP Retries Fetch Active Articles",
+        "type": "n8n-nodes-base.stopAndError",
+        "typeVersion": 1,
+        "position": [
+          220,
+          1080
+        ]
       }
     ],
     "connections": {
@@ -333,6 +393,13 @@
           [
             {
               "node": "Prepare Context",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Is HTTP Retry Allowed For Fetch Active Articles",
               "type": "main",
               "index": 0
             }
@@ -424,6 +491,35 @@
           [
             {
               "node": "Answer Question",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Is HTTP Retry Allowed For Fetch Active Articles": {
+        "main": [
+          [
+            {
+              "node": "Wait Before Retrying Fetch Active Articles",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Throw After HTTP Retries Fetch Active Articles",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Wait Before Retrying Fetch Active Articles": {
+        "main": [
+          [
+            {
+              "node": "Fetch Active Articles",
               "type": "main",
               "index": 0
             }

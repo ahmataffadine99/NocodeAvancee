@@ -161,9 +161,7 @@
             "name": "Baserow Header Auth"
           }
         },
-        "retryOnFail": true,
-        "maxTries": 3,
-        "waitBetweenTries": 2000
+        "onError": "continueErrorOutput"
       },
       {
         "id": "e2d8ee06-8cc7-7f6b-b843-2e14288b39f8",
@@ -227,9 +225,7 @@
             "name": "Baserow Header Auth"
           }
         },
-        "retryOnFail": true,
-        "maxTries": 3,
-        "waitBetweenTries": 2000
+        "onError": "continueErrorOutput"
       },
       {
         "id": "01104ef8-2cac-498e-6f23-ddc27c152102",
@@ -361,9 +357,7 @@
             "name": "Baserow Header Auth"
           }
         },
-        "retryOnFail": true,
-        "maxTries": 3,
-        "waitBetweenTries": 2000
+        "onError": "continueErrorOutput"
       },
       {
         "id": "43dbc2f7-ba9b-427c-5e8c-994a35c8c40c",
@@ -511,9 +505,7 @@
             "name": "Baserow Header Auth"
           }
         },
-        "retryOnFail": true,
-        "maxTries": 3,
-        "waitBetweenTries": 2000
+        "onError": "continueErrorOutput"
       },
       {
         "id": "4c4efc5b-4cd6-4fc1-3af4-22959f6b482a",
@@ -672,9 +664,7 @@
             "name": "Baserow Header Auth"
           }
         },
-        "retryOnFail": true,
-        "maxTries": 3,
-        "waitBetweenTries": 2000
+        "onError": "continueErrorOutput"
       },
       {
         "id": "6df56a42-83f4-8136-0697-736d65942b4e",
@@ -743,9 +733,7 @@
             "name": "Baserow Header Auth"
           }
         },
-        "retryOnFail": true,
-        "maxTries": 3,
-        "waitBetweenTries": 2000
+        "onError": "continueErrorOutput"
       },
       {
         "id": "73b04811-190c-4700-c66c-e26b9fbe362d",
@@ -870,9 +858,7 @@
             "name": "Baserow Header Auth"
           }
         },
-        "retryOnFail": true,
-        "maxTries": 3,
-        "waitBetweenTries": 2000
+        "onError": "continueErrorOutput"
       },
       {
         "id": "72a48984-d7bf-edba-4157-4561139fdf85",
@@ -1018,6 +1004,440 @@
           240
         ],
         "webhookId": "42765723-ee16-4914-9241-30649cabb286"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose"
+            },
+            "conditions": [
+              {
+                "id": "ab1bb2b1-48e8-49cd-9b26-bf41c40a35d1",
+                "leftValue": "={{ $runIndex < Number($env.HTTP_MAX_RETRIES) }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "id": "ab1bb2b1-48e8-49cd-9b26-bf41c40a35d1",
+        "name": "Is HTTP Retry Allowed For Fetch Requester",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          220,
+          1300
+        ]
+      },
+      {
+        "parameters": {
+          "resume": "timeInterval",
+          "amount": "={{ Number($env.HTTP_BACKOFF_BASE_SECONDS) * Math.pow(2, $runIndex) }}",
+          "unit": "seconds"
+        },
+        "id": "2e0b72ef-017b-4be7-8305-e0d4ff5f4b5b",
+        "name": "Wait Before Retrying Fetch Requester",
+        "type": "n8n-nodes-base.wait",
+        "typeVersion": 1.1,
+        "position": [
+          440,
+          1300
+        ]
+      },
+      {
+        "parameters": {
+          "errorType": "errorMessage",
+          "errorMessage": "={{ 'HTTP request ' + \"Fetch Requester\" + ' failed after retries: ' + JSON.stringify($json.error ?? $json) }}"
+        },
+        "id": "2ac721eb-6b5a-4d4c-bd96-d38de0dab137",
+        "name": "Throw After HTTP Retries Fetch Requester",
+        "type": "n8n-nodes-base.stopAndError",
+        "typeVersion": 1,
+        "position": [
+          220,
+          1500
+        ]
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose"
+            },
+            "conditions": [
+              {
+                "id": "56caef5d-3411-45ef-a84c-54e3e9d15b98",
+                "leftValue": "={{ $runIndex < Number($env.HTTP_MAX_RETRIES) }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "id": "56caef5d-3411-45ef-a84c-54e3e9d15b98",
+        "name": "Is HTTP Retry Allowed For Fetch Existing Tickets",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          980,
+          1300
+        ]
+      },
+      {
+        "parameters": {
+          "resume": "timeInterval",
+          "amount": "={{ Number($env.HTTP_BACKOFF_BASE_SECONDS) * Math.pow(2, $runIndex) }}",
+          "unit": "seconds"
+        },
+        "id": "4754a06f-3f4c-467f-87a1-6db70db927b8",
+        "name": "Wait Before Retrying Fetch Existing Tickets",
+        "type": "n8n-nodes-base.wait",
+        "typeVersion": 1.1,
+        "position": [
+          1200,
+          1300
+        ]
+      },
+      {
+        "parameters": {
+          "errorType": "errorMessage",
+          "errorMessage": "={{ 'HTTP request ' + \"Fetch Existing Tickets\" + ' failed after retries: ' + JSON.stringify($json.error ?? $json) }}"
+        },
+        "id": "1eead9ee-a33e-4068-8e0e-ed00ed7fca7d",
+        "name": "Throw After HTTP Retries Fetch Existing Tickets",
+        "type": "n8n-nodes-base.stopAndError",
+        "typeVersion": 1,
+        "position": [
+          980,
+          1500
+        ]
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose"
+            },
+            "conditions": [
+              {
+                "id": "3fde1d7f-b861-4dfb-b5d2-7c2803fcc77d",
+                "leftValue": "={{ $runIndex < Number($env.HTTP_MAX_RETRIES) }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "id": "3fde1d7f-b861-4dfb-b5d2-7c2803fcc77d",
+        "name": "Is HTTP Retry Allowed For Update Existing Ticket",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          1740,
+          1300
+        ]
+      },
+      {
+        "parameters": {
+          "resume": "timeInterval",
+          "amount": "={{ Number($env.HTTP_BACKOFF_BASE_SECONDS) * Math.pow(2, $runIndex) }}",
+          "unit": "seconds"
+        },
+        "id": "b4f6f909-4365-42ad-911a-2a264973e997",
+        "name": "Wait Before Retrying Update Existing Ticket",
+        "type": "n8n-nodes-base.wait",
+        "typeVersion": 1.1,
+        "position": [
+          1960,
+          1300
+        ]
+      },
+      {
+        "parameters": {
+          "errorType": "errorMessage",
+          "errorMessage": "={{ 'HTTP request ' + \"Update Existing Ticket\" + ' failed after retries: ' + JSON.stringify($json.error ?? $json) }}"
+        },
+        "id": "712871f4-f371-418f-ad77-6ece8f351979",
+        "name": "Throw After HTTP Retries Update Existing Ticket",
+        "type": "n8n-nodes-base.stopAndError",
+        "typeVersion": 1,
+        "position": [
+          1740,
+          1500
+        ]
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose"
+            },
+            "conditions": [
+              {
+                "id": "a05e8f4d-d037-46fe-8509-2b7c2bb51c75",
+                "leftValue": "={{ $runIndex < Number($env.HTTP_MAX_RETRIES) }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "id": "a05e8f4d-d037-46fe-8509-2b7c2bb51c75",
+        "name": "Is HTTP Retry Allowed For Fetch Available Technicians",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          2500,
+          1300
+        ]
+      },
+      {
+        "parameters": {
+          "resume": "timeInterval",
+          "amount": "={{ Number($env.HTTP_BACKOFF_BASE_SECONDS) * Math.pow(2, $runIndex) }}",
+          "unit": "seconds"
+        },
+        "id": "b168462f-9c28-4ea6-972d-45a968c27b8a",
+        "name": "Wait Before Retrying Fetch Available Technicians",
+        "type": "n8n-nodes-base.wait",
+        "typeVersion": 1.1,
+        "position": [
+          2720,
+          1300
+        ]
+      },
+      {
+        "parameters": {
+          "errorType": "errorMessage",
+          "errorMessage": "={{ 'HTTP request ' + \"Fetch Available Technicians\" + ' failed after retries: ' + JSON.stringify($json.error ?? $json) }}"
+        },
+        "id": "c321321f-8c5c-4ff5-acdd-7efc6996f7df",
+        "name": "Throw After HTTP Retries Fetch Available Technicians",
+        "type": "n8n-nodes-base.stopAndError",
+        "typeVersion": 1,
+        "position": [
+          2500,
+          1500
+        ]
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose"
+            },
+            "conditions": [
+              {
+                "id": "a2e4de87-0981-4fd5-9495-0d38c9c42100",
+                "leftValue": "={{ $runIndex < Number($env.HTTP_MAX_RETRIES) }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "id": "a2e4de87-0981-4fd5-9495-0d38c9c42100",
+        "name": "Is HTTP Retry Allowed For Create Ticket",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          220,
+          1760
+        ]
+      },
+      {
+        "parameters": {
+          "resume": "timeInterval",
+          "amount": "={{ Number($env.HTTP_BACKOFF_BASE_SECONDS) * Math.pow(2, $runIndex) }}",
+          "unit": "seconds"
+        },
+        "id": "2d0bb89d-d6c8-41e7-beee-dd8ad8a9bd92",
+        "name": "Wait Before Retrying Create Ticket",
+        "type": "n8n-nodes-base.wait",
+        "typeVersion": 1.1,
+        "position": [
+          440,
+          1760
+        ]
+      },
+      {
+        "parameters": {
+          "errorType": "errorMessage",
+          "errorMessage": "={{ 'HTTP request ' + \"Create Ticket\" + ' failed after retries: ' + JSON.stringify($json.error ?? $json) }}"
+        },
+        "id": "72bad8fc-6d85-4abe-a170-689412561a62",
+        "name": "Throw After HTTP Retries Create Ticket",
+        "type": "n8n-nodes-base.stopAndError",
+        "typeVersion": 1,
+        "position": [
+          220,
+          1960
+        ]
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose"
+            },
+            "conditions": [
+              {
+                "id": "ee6aea4c-85c3-48ee-95a3-4fa5fb835bd4",
+                "leftValue": "={{ $runIndex < Number($env.HTTP_MAX_RETRIES) }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "id": "ee6aea4c-85c3-48ee-95a3-4fa5fb835bd4",
+        "name": "Is HTTP Retry Allowed For Increment Technician Workload",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          980,
+          1760
+        ]
+      },
+      {
+        "parameters": {
+          "resume": "timeInterval",
+          "amount": "={{ Number($env.HTTP_BACKOFF_BASE_SECONDS) * Math.pow(2, $runIndex) }}",
+          "unit": "seconds"
+        },
+        "id": "0b0143e0-f3c5-4698-8cda-22dccc7a8f33",
+        "name": "Wait Before Retrying Increment Technician Workload",
+        "type": "n8n-nodes-base.wait",
+        "typeVersion": 1.1,
+        "position": [
+          1200,
+          1760
+        ]
+      },
+      {
+        "parameters": {
+          "errorType": "errorMessage",
+          "errorMessage": "={{ 'HTTP request ' + \"Increment Technician Workload\" + ' failed after retries: ' + JSON.stringify($json.error ?? $json) }}"
+        },
+        "id": "495fd38a-2235-4f0a-89b8-87bd8c739a1f",
+        "name": "Throw After HTTP Retries Increment Technician Workload",
+        "type": "n8n-nodes-base.stopAndError",
+        "typeVersion": 1,
+        "position": [
+          980,
+          1960
+        ]
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose"
+            },
+            "conditions": [
+              {
+                "id": "440e9aab-11d9-403b-beb9-22f56d703bab",
+                "leftValue": "={{ $runIndex < Number($env.HTTP_MAX_RETRIES) }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "id": "440e9aab-11d9-403b-beb9-22f56d703bab",
+        "name": "Is HTTP Retry Allowed For Log Triage Audit",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          1740,
+          1760
+        ]
+      },
+      {
+        "parameters": {
+          "resume": "timeInterval",
+          "amount": "={{ Number($env.HTTP_BACKOFF_BASE_SECONDS) * Math.pow(2, $runIndex) }}",
+          "unit": "seconds"
+        },
+        "id": "43395693-9d27-47f4-8d44-cc021bb10756",
+        "name": "Wait Before Retrying Log Triage Audit",
+        "type": "n8n-nodes-base.wait",
+        "typeVersion": 1.1,
+        "position": [
+          1960,
+          1760
+        ]
+      },
+      {
+        "parameters": {
+          "errorType": "errorMessage",
+          "errorMessage": "={{ 'HTTP request ' + \"Log Triage Audit\" + ' failed after retries: ' + JSON.stringify($json.error ?? $json) }}"
+        },
+        "id": "8a8553b2-f436-458a-90c5-0d22af877363",
+        "name": "Throw After HTTP Retries Log Triage Audit",
+        "type": "n8n-nodes-base.stopAndError",
+        "typeVersion": 1,
+        "position": [
+          1740,
+          1960
+        ]
       }
     ],
     "connections": {
@@ -1073,6 +1493,13 @@
               "type": "main",
               "index": 0
             }
+          ],
+          [
+            {
+              "node": "Is HTTP Retry Allowed For Fetch Requester",
+              "type": "main",
+              "index": 0
+            }
           ]
         ]
       },
@@ -1092,6 +1519,13 @@
           [
             {
               "node": "Split Existing Tickets",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Is HTTP Retry Allowed For Fetch Existing Tickets",
               "type": "main",
               "index": 0
             }
@@ -1165,6 +1599,13 @@
           [
             {
               "node": "Split Technicians",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Is HTTP Retry Allowed For Fetch Available Technicians",
               "type": "main",
               "index": 0
             }
@@ -1260,6 +1701,13 @@
               "type": "main",
               "index": 0
             }
+          ],
+          [
+            {
+              "node": "Is HTTP Retry Allowed For Create Ticket",
+              "type": "main",
+              "index": 0
+            }
           ]
         ]
       },
@@ -1268,6 +1716,13 @@
           [
             {
               "node": "Notify Technician",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Is HTTP Retry Allowed For Increment Technician Workload",
               "type": "main",
               "index": 0
             }
@@ -1377,6 +1832,233 @@
           [
             {
               "node": "Classify Ticket",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Is HTTP Retry Allowed For Fetch Requester": {
+        "main": [
+          [
+            {
+              "node": "Wait Before Retrying Fetch Requester",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Throw After HTTP Retries Fetch Requester",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Wait Before Retrying Fetch Requester": {
+        "main": [
+          [
+            {
+              "node": "Fetch Requester",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Is HTTP Retry Allowed For Fetch Existing Tickets": {
+        "main": [
+          [
+            {
+              "node": "Wait Before Retrying Fetch Existing Tickets",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Throw After HTTP Retries Fetch Existing Tickets",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Wait Before Retrying Fetch Existing Tickets": {
+        "main": [
+          [
+            {
+              "node": "Fetch Existing Tickets",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Update Existing Ticket": {
+        "main": [
+          [],
+          [
+            {
+              "node": "Is HTTP Retry Allowed For Update Existing Ticket",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Is HTTP Retry Allowed For Update Existing Ticket": {
+        "main": [
+          [
+            {
+              "node": "Wait Before Retrying Update Existing Ticket",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Throw After HTTP Retries Update Existing Ticket",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Wait Before Retrying Update Existing Ticket": {
+        "main": [
+          [
+            {
+              "node": "Update Existing Ticket",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Is HTTP Retry Allowed For Fetch Available Technicians": {
+        "main": [
+          [
+            {
+              "node": "Wait Before Retrying Fetch Available Technicians",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Throw After HTTP Retries Fetch Available Technicians",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Wait Before Retrying Fetch Available Technicians": {
+        "main": [
+          [
+            {
+              "node": "Fetch Available Technicians",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Is HTTP Retry Allowed For Create Ticket": {
+        "main": [
+          [
+            {
+              "node": "Wait Before Retrying Create Ticket",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Throw After HTTP Retries Create Ticket",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Wait Before Retrying Create Ticket": {
+        "main": [
+          [
+            {
+              "node": "Create Ticket",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Is HTTP Retry Allowed For Increment Technician Workload": {
+        "main": [
+          [
+            {
+              "node": "Wait Before Retrying Increment Technician Workload",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Throw After HTTP Retries Increment Technician Workload",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Wait Before Retrying Increment Technician Workload": {
+        "main": [
+          [
+            {
+              "node": "Increment Technician Workload",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Log Triage Audit": {
+        "main": [
+          [],
+          [
+            {
+              "node": "Is HTTP Retry Allowed For Log Triage Audit",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Is HTTP Retry Allowed For Log Triage Audit": {
+        "main": [
+          [
+            {
+              "node": "Wait Before Retrying Log Triage Audit",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Throw After HTTP Retries Log Triage Audit",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Wait Before Retrying Log Triage Audit": {
+        "main": [
+          [
+            {
+              "node": "Log Triage Audit",
               "type": "main",
               "index": 0
             }
