@@ -61,6 +61,7 @@ de démonstration devront être fictives.
 | `title` | Texte | Titre de l’article |
 | `category` | Sélection simple | Mêmes catégories que `Tickets` |
 | `content` | Texte long | Contenu utilisé pour la recherche |
+| `keywords` | Texte | Mots-clés FR/EN utilisés par la recherche documentaire |
 | `source` | Texte | Référence ou URL interne |
 | `tags` | Sélection multiple | Termes utiles à la recherche |
 | `updated_at` | Date et heure | Dernière mise à jour |

@@ -4,7 +4,7 @@
     "createdAt": "2026-11-03T10:50:37.787Z",
     "id": "w2AssistedReply01",
     "name": "W2 - Assisted Reply",
-    "description": null,
+    "description": "Drafts an AI-assisted reply from active KnowledgeBase articles, waits for mandatory human approval, sends the reply only if approved, and writes AuditLog entries. Inputs (typed): ticket_id (number), reference (string), subject (string), description (string), category (string), requester_email (string). Output (one item): { ok: boolean, status: 'sent' | 'rejected' | 'no_draft', ticket_id: number, reference: string, audit_id: number }.",
     "active": false,
     "isArchived": false,
     "nodes": [
@@ -84,7 +84,7 @@
               },
               {
                 "name": "size",
-                "value": "5"
+                "value": "100"
               }
             ]
           },
@@ -109,7 +109,7 @@
         ],
         "parameters": {
           "mode": "raw",
-          "jsonOutput": "={{ { articles: ($json.results ?? []).filter((a) => a.is_active === true && a.category?.value === $('Receive Ticket To Answer').first().json.category).slice(0, 5).map((a) => ({ id: a.id, title: a.title, content: a.content })) } }}",
+          "jsonOutput": "={{ (() => {\n  const ticket = $('Receive Ticket To Answer').first().json;\n  const stopWords = new Set(['after', 'and', 'are', 'can', 'for', 'from', 'how', 'the', 'with', 'you', 'your', 'avec', 'dans', 'des', 'est', 'les', 'mais', 'mon', 'pas', 'pour', 'que', 'qui', 'sur', 'une']);\n  const tokenize = (value) => String(value ?? '')\n    .normalize('NFD')\n    .replace(/[\\u0300-\\u036f]/g, '')\n    .toLowerCase()\n    .match(/[a-z0-9]{3,}/g) ?? [];\n  const stem = (term) => term.length > 4 && (term.endsWith('s') || term.endsWith('x')) ? term.slice(0, -1) : term;\n  const searchTerms = [...new Set(tokenize(ticket.subject).filter((term) => !stopWords.has(term)).map(stem))];\n  const activeInCategory = ($json.results ?? [])\n    .filter((article) => article.is_active === true && article.category?.value === ticket.category)\n    .map((article) => {\n      const tags = (article.tags ?? []).map((tag) => tag?.value ?? tag).join(' ');\n      const articleTerms = new Set(tokenize([article.title, article.content, article.keywords ?? '', tags].join(' ')).map(stem));\n      const relevance = searchTerms.filter((term) => articleTerms.has(term)).length;\n      return { article, relevance };\n    });\n  const matched = activeInCategory.filter(({ relevance }) => relevance > 0);\n  const selected = (matched.length > 0 ? matched : activeInCategory)\n    .sort((a, b) => b.relevance - a.relevance)\n    .slice(0, 5)\n    .map(({ article }) => ({ id: article.id, title: article.title, content: article.content }));\n  return { search_terms: searchTerms, matched_by_keywords: matched.length > 0, articles: selected };\n})() }}",
           "options": {}
         }
       },
@@ -1103,6 +1103,21 @@
           980,
           1600
         ]
+      },
+      {
+        "id": "a91f0c3e-6b4d-4f2a-9e81-2c7d4a5b6e01",
+        "name": "Return Reply Result",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          3780,
+          260
+        ],
+        "parameters": {
+          "mode": "raw",
+          "jsonOutput": "={{ { ok: $json.action === 'reply_sent', status: $json.action === 'reply_sent' ? 'sent' : ($json.action === 'reply_rejected' ? 'rejected' : 'no_draft'), ticket_id: $('Receive Ticket To Answer').first().json.ticket_id, reference: $('Receive Ticket To Answer').first().json.reference, audit_id: $json.audit_id ?? 0 } }}",
+          "options": {}
+        }
       }
     ],
     "connections": {
@@ -1571,6 +1586,39 @@
           [
             {
               "node": "Reject Reply",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Log Sent Audit": {
+        "main": [
+          [
+            {
+              "node": "Return Reply Result",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Log Rejected Audit": {
+        "main": [
+          [
+            {
+              "node": "Return Reply Result",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Log No Draft Audit": {
+        "main": [
+          [
+            {
+              "node": "Return Reply Result",
               "type": "main",
               "index": 0
             }

@@ -29,9 +29,7 @@ flowchart LR
 - **HTTP Request + API Baserow** plutôt que le nœud Baserow : même résultat, mais
   filtres, pagination et `user_field_names` maîtrisés avec un seul credential
   Header Auth.
-- **Sous-workflow d'audit** : une seule définition de l'écriture dans `AuditLog`,
-  appelée par quatre workflows ; contrat documenté dans sa description
-  (entrées typées, sortie `{ ok, audit_id, action, ticket_id }`).
+- **Sous-workflows et contrats** : `SUB - Write Audit Log` centralise l'écriture dans `AuditLog` (appelé par quatre workflows), et `W2 - Assisted Reply` est appelé par W1 ; chaque sous-workflow expose des entrées typées (`Define Below`), une description de contrat et un dernier nœud `Edit Fields` qui normalise la sortie (`Return Audit Result` / `Return Reply Result`).
 - **Stratégie `onError`** : arrêt par défaut sur les écritures et l'envoi au
   demandeur (risque de données incohérentes) ; `continueRegularOutput` pour les
   notifications (mail technicien, accusé de réception, alerte P1, alerte erreur) ;
@@ -102,7 +100,11 @@ Le jeu fictif rejouable demandé par le sujet se trouve dans
 
 - `W1` (`W1-ticket-intake.json`) : formulaire, normalisation, classification
   structurée, affectation, mails. Lance W2 sans l'attendre.
-- `W2` : recherche documentaire, brouillon de réponse et approbation humaine.
+- `W2` : sélection des articles actifs de la bonne catégorie, classés selon
+  les mots du sujet présents dans le titre, le contenu, `keywords` ou `tags`
+  (avec repli sur les articles actifs de la catégorie si la langue diffère) ;
+  brouillon de réponse, approbation humaine et sortie normalisée par
+  `Return Reply Result`.
 - `W3` : surveillance SLA (toutes les heures), mails et statut `late`.
 - `W4` : rapport hebdomadaire (vendredi 17h) par mail et dans `AuditLog`.
 - `W5` : assistant de base de connaissances (bonus), webhook
