@@ -120,9 +120,16 @@ async function ensureRow(table, keyField, values, fieldsToUpdate = []) {
   }
 
   const existing = matches[0];
+  const isSameValue = (current, desired) => {
+    if (Array.isArray(desired)) {
+      const currVals = Array.isArray(current) ? current.map((v) => v?.value ?? v) : [];
+      return currVals.length === desired.length && desired.every((v, i) => currVals[i] === v);
+    }
+    return String(current ?? '') === String(desired ?? '');
+  };
   const updates = Object.fromEntries(
     fieldsToUpdate
-      .filter((field) => existing[field] !== values[field])
+      .filter((field) => !isSameValue(existing[field], values[field]))
       .map((field) => [field, values[field]]),
   );
   if (Object.keys(updates).length === 0) {
@@ -144,43 +151,43 @@ async function seed() {
   }
 
   const requester = await ensureRow('Collaborators', 'email', {
-    name: 'Demo Collaborator',
-    first_name: 'Demo',
-    email: 'user@nw.test',
-    team: 'Demo',
-    site: 'Local',
+    name: 'Collaborator 1',
+    first_name: 'Collaborator 1',
+    email: 'collab1@gmail.com',
+    team: 'Operations',
+    site: 'Paris',
     role: 'Requester',
   });
   const approver = await ensureRow('Collaborators', 'email', {
-    name: 'Demo Approver',
-    first_name: 'Alex',
-    email: 'alex@nw.test',
-    team: 'Demo',
-    site: 'Local',
+    name: 'Collaborator 2',
+    first_name: 'Collaborator 2',
+    email: 'collab2@gmail.com',
+    team: 'IT',
+    site: 'Paris',
     role: 'Approver',
   });
 
   const accessTechnician = await ensureRow('Technicians', 'email', {
-    name: 'Demo Technician',
-    email: 'tech@nw.test',
-    skills: ['access'],
-    open_tickets: 1,
+    name: 'Amine',
+    email: 'amine@gmail.com',
+    skills: ['access', 'hardware'],
+    open_tickets: 2,
     available: true,
-  }, ['open_tickets', 'available']);
+  }, ['name', 'skills', 'open_tickets', 'available']);
   const hardwareTechnician = await ensureRow('Technicians', 'email', {
-    name: 'Demo Hardware Technician',
-    email: 'hw@nw.test',
+    name: 'Ahmat',
+    email: 'ahmat@gmail.com',
     skills: ['hardware'],
     open_tickets: 1,
     available: true,
-  }, ['open_tickets', 'available']);
-  await ensureRow('Technicians', 'email', {
-    name: 'Demo Software Technician',
-    email: 'sw@nw.test',
+  }, ['name', 'skills', 'open_tickets', 'available']);
+  const softwareTechnician = await ensureRow('Technicians', 'email', {
+    name: 'Abdelrazakh',
+    email: 'abdel@gmail.com',
     skills: ['software'],
     open_tickets: 0,
     available: true,
-  }, ['open_tickets', 'available']);
+  }, ['name', 'skills', 'open_tickets', 'available']);
 
   const accessTicket = await ensureRow('Tickets', 'reference', {
     reference: 'DEMO-ACCESS-001',
@@ -223,6 +230,20 @@ async function seed() {
     sla_due_at: isoAt(7.5),
     tags: ['manual_review'],
     ai_confidence: 0.72,
+  });
+  await ensureRow('Tickets', 'reference', {
+    reference: 'DEMO-CLOSED-001',
+    subject: 'Resolved software licence request',
+    description: 'Closed demo ticket kept to verify that automated workflows never modify closed tickets.',
+    category: 'software',
+    priority: 'P4',
+    status: 'closed',
+    requester: [requester.id],
+    assignee: [softwareTechnician.id],
+    created_at: isoAt(-96),
+    sla_due_at: isoAt(-24),
+    tags: [],
+    ai_confidence: 0.96,
   });
 
   await ensureRow('Replies', 'body', {

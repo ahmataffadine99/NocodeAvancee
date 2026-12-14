@@ -44,9 +44,9 @@ services:
       SLA_HOURS_P3: ${SLA_HOURS_P3:-24}
       SLA_HOURS_P4: ${SLA_HOURS_P4:-72}
       SLA_WARNING_HOURS: ${SLA_WARNING_HOURS:-1}
-      MAIL_FROM: ${MAIL_FROM:-it@nw.test}
-      APPROVER_EMAIL: ${APPROVER_EMAIL:-alex@nw.test}
-      REPORT_EMAIL: ${REPORT_EMAIL:-boss@nw.test}
+      MAIL_FROM: ${MAIL_FROM:-helpdesk@nw.test}
+      APPROVER_EMAIL: ${APPROVER_EMAIL:-collab2@gmail.com}
+      REPORT_EMAIL: ${REPORT_EMAIL:-dsi@nw.test}
       ERROR_EMAIL: ${ERROR_EMAIL:-admin@nw.test}
     ports:
       - "127.0.0.1:5678:5678"
