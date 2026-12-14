@@ -71,7 +71,7 @@ const TABLES = [
     ['ticket', 'link_row', { link: 'Tickets' }], ['validated_by', 'link_row', { link: 'Collaborators' }],
   ] },
   { name: 'KnowledgeBase', primary: ['title', 'text'], fields: [
-    ['category', 'single_select', select(CATEGORIES)], ['content', 'long_text'], ['source', 'text'],
+    ['category', 'single_select', select(CATEGORIES)], ['content', 'long_text'], ['keywords', 'text'], ['source', 'text'],
     ['tags', 'multiple_select', select([])], ['updated_at', 'date', dateTime], ['is_active', 'boolean'],
   ] },
   { name: 'AuditLog', primary: ['timestamp', 'date', dateTime], fields: [

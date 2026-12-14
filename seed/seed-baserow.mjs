@@ -146,7 +146,7 @@ async function seed() {
   const requester = await ensureRow('Collaborators', 'email', {
     name: 'Demo Collaborator',
     first_name: 'Demo',
-    email: 'demo.requester@example.test',
+    email: 'user@nw.test',
     team: 'Demo',
     site: 'Local',
     role: 'Requester',
@@ -154,7 +154,7 @@ async function seed() {
   const approver = await ensureRow('Collaborators', 'email', {
     name: 'Demo Approver',
     first_name: 'Alex',
-    email: 'demo.approver@example.test',
+    email: 'alex@nw.test',
     team: 'Demo',
     site: 'Local',
     role: 'Approver',
@@ -162,25 +162,25 @@ async function seed() {
 
   const accessTechnician = await ensureRow('Technicians', 'email', {
     name: 'Demo Technician',
-    email: 'demo.technician@example.test',
+    email: 'tech@nw.test',
     skills: ['access'],
     open_tickets: 1,
     available: true,
-  }, ['open_tickets']);
+  }, ['open_tickets', 'available']);
   const hardwareTechnician = await ensureRow('Technicians', 'email', {
     name: 'Demo Hardware Technician',
-    email: 'demo.hardware@example.test',
+    email: 'hw@nw.test',
     skills: ['hardware'],
     open_tickets: 1,
     available: true,
-  }, ['open_tickets']);
+  }, ['open_tickets', 'available']);
   await ensureRow('Technicians', 'email', {
     name: 'Demo Software Technician',
-    email: 'demo.software@example.test',
+    email: 'sw@nw.test',
     skills: ['software'],
     open_tickets: 0,
     available: true,
-  }, ['open_tickets']);
+  }, ['open_tickets', 'available']);
 
   const accessTicket = await ensureRow('Tickets', 'reference', {
     reference: 'DEMO-ACCESS-001',
@@ -240,10 +240,14 @@ async function seed() {
     validated_by: [approver.id],
   });
 
+  const kbFields = await request('GET', new URL(`/api/database/fields/table/${tableIds.KnowledgeBase}/`, baseUrl));
+  const hasKeywordsField = Array.isArray(kbFields) && kbFields.some((f) => f.name === 'keywords');
+
   await ensureRow('KnowledgeBase', 'title', {
     title: 'DEMO: Refresh VPN access after a password reset',
     category: 'access',
     content: 'Disconnect the VPN client, sign in with the updated account password, and reconnect. If access still fails, ask IT to verify the account.',
+    ...(hasKeywordsField ? { keywords: 'vpn, access, acces, password, mot de passe, reset, reinitialisation, connexion, reconnecter' } : {}),
     source: 'Fictional seed article',
     tags: [],
     updated_at: isoAt(0),
@@ -253,6 +257,7 @@ async function seed() {
     title: 'DEMO: Check an external monitor connection',
     category: 'hardware',
     content: 'Check the monitor power, reseat the video cable, select the correct input, and restart the workstation before escalating.',
+    ...(hasKeywordsField ? { keywords: 'monitor, moniteur, screen, ecran, display, affichage, hdmi, cable, externe' } : {}),
     source: 'Fictional seed article',
     tags: [],
     updated_at: isoAt(0),
@@ -262,6 +267,7 @@ async function seed() {
     title: 'DEMO: Request a software licence',
     category: 'software',
     content: 'Submit the software name and business justification to IT. Access is granted only after the licence request is approved.',
+    ...(hasKeywordsField ? { keywords: 'software, logiciel, licence, license, demande, installation' } : {}),
     source: 'Fictional seed article',
     tags: [],
     updated_at: isoAt(0),
